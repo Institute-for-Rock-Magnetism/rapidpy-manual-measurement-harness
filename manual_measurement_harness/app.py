@@ -3,12 +3,12 @@ from __future__ import annotations
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PySide6 import QtCore, QtGui, QtWidgets
 
-from rapid_main.data_model import SpecimenMeta
-from rapid_main.glass_theme import TOKENS, set_semantic_status
-from rapid_main.measurement_worker import MeasurementWorker, NoCommBackend, StepResult
+from rapidpy_common.data_model import SpecimenMeta
+from rapidpy_common.glass_theme import TOKENS, set_semantic_status
 from rapidpy_common.glass import (
     GLASS,
     apply_glass_shadow,
@@ -20,6 +20,9 @@ from rapidpy_common.ui import (
     load_app_icon,
     set_app_icon,
 )
+
+if TYPE_CHECKING:
+    from rapid_main.measurement_worker import MeasurementWorker, StepResult
 
 
 _ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
@@ -604,6 +607,19 @@ class MainWindow(QtWidgets.QMainWindow):
             return
         if self._worker is not None and self._worker.isRunning():
             QtWidgets.QMessageBox.warning(self, "Workflow Busy", "A run is already active.")
+            return
+
+        # RAPID Main owns the measurement engine this harness exercises. The
+        # harness opens without it, but a run needs it.
+        try:
+            from rapid_main.measurement_worker import MeasurementWorker, NoCommBackend
+        except ModuleNotFoundError as exc:
+            if (exc.name or "").split(".")[0] != "rapid_main":
+                raise
+            QtWidgets.QMessageBox.warning(
+                self, "RAPID Main Required",
+                "Runs use the RAPID Main measurement worker, which is not installed. "
+                "Open this harness from the RAPID suite or a RAPID checkout.")
             return
 
         output_dir = Path(self.output_dir.text().strip() or ".")

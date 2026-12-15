@@ -5,7 +5,9 @@ from pathlib import Path
 
 rapidpy_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(rapidpy_root))
-sys.path.insert(0, str(rapidpy_root / "rapid_main"))
+# The simulated runs use the RAPID Main measurement worker when it is checked out.
+if (rapidpy_root / "rapid_main" / "rapid_main").is_dir():
+    sys.path.insert(0, str(rapidpy_root / "rapid_main"))
 
 from manual_measurement_harness.app import main  # noqa: E402
 
