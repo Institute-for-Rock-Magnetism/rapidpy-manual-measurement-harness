@@ -715,4 +715,8 @@ def main() -> int:
     window = MainWindow()
     set_app_icon(window, "manual_measurement_harness_icon.png", assets_dir)
     window.show()
+    from rapidpy_common.updates import start_module_updates
+    from . import __version__
+
+    start_module_updates(window, "manual_measurement_harness", "RapidPy Manual Measurement Harness", __version__)
     return app.exec()
