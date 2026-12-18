@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from PySide6 import QtCore, QtGui, QtWidgets
 
 from rapidpy_common.data_model import SpecimenMeta
+from rapidpy_common.widgets import PathEdit
 from rapidpy_common.glass_theme import TOKENS, set_semantic_status
 from rapidpy_common.glass import (
     GLASS,
@@ -239,6 +240,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setObjectName("manualHarnessWindow")
         self.setWindowTitle("Manual Measurement and Holder Workflow Harness")
         self.setAccessibleName("Manual Measurement and Holder Workflow Harness")
+        self.setMinimumSize(800, 480)
         self.resize(980, 700)
         self._worker: MeasurementWorker | None = None
         self._closing = False
@@ -407,7 +409,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         out_lbl = QtWidgets.QLabel("Output folder")
         out_lbl.setObjectName("fieldLabel")
-        self.output_dir = QtWidgets.QLineEdit(str(Path.cwd() / "manual_measure_output"))
+        self.output_dir = PathEdit(str(Path.cwd() / "manual_measure_output"))
         self.output_dir.setAccessibleName("Output folder path")
         self.output_dir.setAccessibleDescription("Directory where simulated specimen measurement files are written")
         out_lbl.setBuddy(self.output_dir)
